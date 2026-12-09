@@ -1,166 +1,79 @@
-# iyiAvukat
+# LexMind AI (iyiAvukat)
 
-Enterprise Development Kit (EDK) - Version 1.0
+**AI-powered practice management platform for law firms, independent lawyers and corporate legal departments.**
 
-## Overview
+LexMind AI (product name: *iyiAvukat*) brings case management, client management, documents, hearings, calendar, finance and an AI workspace together in one SaaS platform. The AI layer helps lawyers draft petitions, search precedents, summarise documents and plan their day.
 
-iyiAvukat is a comprehensive SaaS platform for law firms, independent lawyers, and corporate legal departments. It integrates case management, client management, document management, AI-powered document generation, legal research, finance management, and team management into a single platform.
+> Portfolio project by [Yaşar Acar](https://www.linkedin.com/in/acaryasar) — see more of my work at [acaryasar.com](https://acaryasar.com).
 
-## Tech Stack
+## Highlights
 
-### Frontend
-- Next.js 15
-- React 19
-- TypeScript
-- Tailwind CSS
-- shadcn/ui
-- React Hook Form
-- Zod
-- TanStack Query
-- Zustand
-- Recharts
+- **Monorepo** with Turborepo: Next.js frontend, NestJS backend and a shared UI package
+- **Modular NestJS backend**: auth, clients, cases, hearings, documents, tasks, calendar, finance, e-mail, notifications, reports, health
+- **AI orchestration layer**: orchestrator, agents, tools, skills, prompt library, context builder, memory, caching, telemetry and background jobs (BullMQ)
+- **AI features**: petition drafting, precedent search, document parsing, retrieval-augmented generation (RAG), recommendation engine and a daily AI planner
+- **Security**: JWT with refresh tokens, role-based access control, login history; security policy, checklist and incident-response documents in [`docs/`](docs)
 
-### Backend
-- NestJS
-- TypeScript
-- Prisma ORM
-- Turso (libSQL)
-- BullMQ
-- Redis
-- Swagger
+## Tech stack
 
-### AI
-- OpenAI Responses API
-- Embeddings
-- RAG
+| Layer | Technologies |
+|---|---|
+| Frontend | Next.js 15, React 19, TypeScript, Tailwind CSS, shadcn/ui, React Hook Form, Zod, TanStack Query, Zustand, Recharts |
+| Backend | NestJS 10, TypeScript, Prisma ORM, BullMQ, Redis, Swagger |
+| Database | Turso (libSQL) |
+| AI | OpenAI Responses API, embeddings, RAG |
+| Infrastructure | Docker Compose (Redis, MinIO, backend, frontend), Turborepo |
 
-### Infrastructure
-- Docker
-- Docker Compose
-- GitHub Actions
-- Nginx
-
-## Project Structure
+## Project structure
 
 ```
-iyiavukat/
-├── apps/
-│   ├── frontend/          # Next.js 15 frontend application
-│   └── backend/           # NestJS backend application
-├── packages/
-│   ├── ui/                # Shared UI components
-│   ├── types/             # Shared TypeScript types
-│   └── config/            # Shared configuration
-├── docker-compose.yml
-├── package.json
-└── turbo.json
+apps/
+├── frontend/   # Next.js app: dashboard, cases, clients, hearings, documents,
+│               # petitions, precedent search, AI workspace, calendar, finance, reports
+└── backend/    # NestJS API (src/modules/*)
+packages/
+└── ui/         # Shared UI components
+docs/           # Security and deployment documentation
 ```
 
-## Getting Started
+## Getting started
 
-### Prerequisites
+**Prerequisites:** Node.js 18+, npm 9+, Docker
 
-- Node.js >= 18.0.0
-- npm >= 9.0.0
-- Docker and Docker Compose
+```bash
+npm install
 
-### Installation
+# environment files
+cp apps/backend/.env.example apps/backend/.env.development
+cp apps/backend/.env.example apps/backend/.env   # used by the Prisma CLI
+cp apps/frontend/.env.example apps/frontend/.env.development
 
-1. Clone the repository
-2. Install dependencies:
-   ```bash
-   npm install
-   ```
-3. Setup environment files:
-   ```bash
-   # Backend environment
-   cp apps/backend/.env.example apps/backend/.env.development
-   cp apps/backend/.env.development apps/backend/.env
-   
-   # Frontend environment
-   cp apps/frontend/.env.example apps/frontend/.env.development
-   ```
-4. Start the infrastructure services:
-   ```bash
-   docker-compose up -d redis minio
-   ```
-5. Run database migrations:
-   ```bash
-   cd apps/backend
-   npm run prisma:generate
-   npm run prisma:migrate
-   cd ../..
-   ```
-6. Start the development environment:
-   ```bash
-   npm run dev
-   ```
+# infrastructure (Redis + MinIO)
+docker-compose up -d redis minio
 
-### Development
+# database
+cd apps/backend
+npm run prisma:generate
+npm run prisma:migrate
+cd ../..
 
-- Frontend: http://localhost:3000
-- Backend API: http://localhost:3001
-- API Documentation: http://localhost:3001/api/docs
-- Veritabani: Turso (libSQL, uzak/cloud - yerel port yok)
-- Redis: localhost:6379
-- MinIO: http://localhost:9000
-
-### Environment Variables
-
-#### Backend (.env.development)
-```
-NODE_ENV=development
-PORT=3001
-DATABASE_URL=libsql://<db-adi>-<org-adi>.aws-eu-west-1.turso.io
-TURSO_AUTH_TOKEN=<turso-auth-token>
-REDIS_HOST=localhost
-REDIS_PORT=6379
-JWT_SECRET=dev-secret-key-change-in-production
-JWT_REFRESH_SECRET=dev-refresh-secret-key-change-in-production
-OPENAI_API_KEY=your-openai-api-key
+# frontend + backend together
+npm run dev
 ```
 
-#### Frontend (.env.development)
-```
-NEXT_PUBLIC_API_URL=http://localhost:3001
-NEXT_PUBLIC_APP_NAME=iyiAvukat
-```
+| Service | URL |
+|---|---|
+| Frontend | http://localhost:3000 |
+| Backend API | http://localhost:3001 |
+| API docs (Swagger) | http://localhost:3001/api/docs |
+| MinIO | http://localhost:9000 |
 
-## Modules (Version 1.0)
+The database is hosted on Turso (libSQL), so there is no local database port. Required backend variables include `DATABASE_URL`, `TURSO_AUTH_TOKEN`, `JWT_SECRET`, `JWT_REFRESH_SECRET` and `OPENAI_API_KEY` — see [docs/ENVIRONMENT_VARIABLES.md](docs/ENVIRONMENT_VARIABLES.md).
 
-1. Authentication
-2. Dashboard
-3. Client Management
-4. Case Management
-5. Document Management
-6. AI Workspace
-7. Document Composer
-8. Legal Research Center
-9. Calendar & Task Center
-10. Finance Center
-11. Client Portal
-12. Team Management
-13. Executive Dashboard
+## Status
 
-## Documentation
-
-Detailed documentation is available in the following files:
-
-- [Project Manifest](docs/00_PROJECT_MANIFEST.md)
-- [Product Requirements](docs/01_PRODUCT_REQUIREMENTS.md)
-- [Business Requirements](docs/02_BUSINESS_REQUIREMENTS.md)
-- [Technical Architecture](docs/03_TECHNICAL_ARCHITECTURE.md)
-- [Database Design](docs/04_DATABASE_DESIGN.md)
-- [API Specification](docs/05_API_SPECIFICATION.md)
-- [UI/UX Design System](docs/06_UI_UX_DESIGN_SYSTEM.md)
-- [Frontend Guide](docs/07_FRONTEND_GUIDE.md)
-- [Backend Guide](docs/08_BACKEND_GUIDE.md)
-- [AI Services](docs/09_AI_SERVICES.md)
+Version 1.0 in development. Current progress is tracked in [PROJECT_STATUS.md](PROJECT_STATUS.md).
 
 ## License
 
-Proprietary - iyiAvukat Team
-
-## Version
-
-1.0.0
+Proprietary — source shared for portfolio purposes. All rights reserved.
